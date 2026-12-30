@@ -59,7 +59,7 @@ TEST_CASE(appleSignatureFromSysfsTree) {
     const std::string hub = makeDevice(root, "usb3", "1d6b", "3", "1", NULL);
     const std::string kbd = makeDevice(root, "1-1", "046d", "1", "2", "removable");
     const std::string fixed = makeDevice(root, "2-1", "05ac", "2", "2", "fixed");
-    mkdir(plat::joinPath(root, "3-1:2.0").c_str(), 0700);
+    const std::string iface = makeDevice(root, "3-1:2.0", "05ac", "3", "80", "removable");
     CHECK_EQ(std::string(), probe.appleDeviceSignature());
 
     const std::string phone = makeDevice(root, "3-1", "05ac", "3", "80", "removable");
@@ -74,10 +74,11 @@ TEST_CASE(appleSignatureFromSysfsTree) {
     CHECK_EQ(std::string("3-2@3/90"), probe.appleDeviceSignature());
 
     removeDevice(second);
+    CHECK_EQ(std::string(), probe.appleDeviceSignature());
     removeDevice(hub);
     removeDevice(kbd);
     removeDevice(fixed);
-    rmdir(plat::joinPath(root, "3-1:2.0").c_str());
+    removeDevice(iface);
     rmdir(root.c_str());
     plat::SysfsUsbPresenceProbe missing("/nonexistent/sys/bus/usb/devices");
     CHECK_EQ(std::string(), missing.appleDeviceSignature());
